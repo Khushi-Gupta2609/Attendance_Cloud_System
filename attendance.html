@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Attendance System</title>
+    <link rel="stylesheet" href="attendance.css">
+
+</head>
+<body>
+    <h2>Student Check-In</h2>
+    <input type="text" id="studentId" placeholder="Enter Student ID">
+    <button onclick="checkIn()">Check In</button>
+
+    <h2>Attendance Report</h2>
+    <button onclick="viewReport()">View Report</button>
+    <pre id="report"></pre>
+
+    <script>
+        const checkinUrl = "https://veaxa6kjxh.execute-api.ap-south-1.amazonaws.com/attendance_checkin";
+        const reportUrl = "https://veaxa6kjxh.execute-api.ap-south-1.amazonaws.com/attendance_report";
+        async function checkIn() {
+            const studentId = document.getElementById("studentId").value;
+            if(!studentId) {
+                alert("Enter a Student ID!");
+                return;
+            }
+
+            try {
+                const response = await fetch(checkinUrl, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ student_id: studentId })
+                });
+                const data = await response.json();
+                alert(data.message);
+                document.getElementById("studentId").value = "";
+            } catch (err) {
+                alert("Error: " + err.message);
+            }
+        }
+
+        async function viewReport() {
+            try {
+                const response = await fetch(reportUrl);
+                const data = await response.json();
+                document.getElementById("report").textContent = JSON.stringify(data, null, 2);
+            } catch (err) {
+                alert("Error fetching report: " + err.message);
+            }
+        }
+    </script>
+</body>
+</html>
